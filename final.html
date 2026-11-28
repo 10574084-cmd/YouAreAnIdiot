@@ -13,8 +13,7 @@ main{width:min(900px,100%);min-height:100vh;padding:28px 20px;display:flex;flex-
 .kicker{font-size:11px;letter-spacing:.22em;color:#777}
 h1{font-size:clamp(26px,6vw,58px);letter-spacing:.08em;margin:0}
 .art{width:min(460px,82vw);aspect-ratio:1;display:grid;place-items:center}
-.art img{display:none;width:100%;height:100%;object-fit:contain}
-.fallback{color:#555;font-size:12px;letter-spacing:.16em}
+.art img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 audio{width:min(360px,85vw)}
 button{border:1px solid #777;background:#111;color:#ddd;padding:10px 16px;font:12px "Courier New",monospace}
 button:hover,button:focus-visible{background:#292929;outline:1px solid #eee}
@@ -26,25 +25,18 @@ a{color:#888}
 <main>
   <div class="kicker">ARCHIVE 2003 · FINAL RECORD</div>
   <h1>YOU CAME BACK.</h1>
-  <div class="art">
-    <img id="finalFace" src="assets/face.png" alt="Final archive artwork">
-    <div class="fallback" id="faceFallback">FINAL IMAGE SLOT</div>
-  </div>
+  <div class="art"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+f///+SkpIAAABaWlrz8/P5+fnR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Temporary test face artwork"></div>
   <audio id="theme" controls preload="none">
     <source src="assets/slow-theme.mp3" type="audio/mpeg">
   </audio>
   <button id="playButton" type="button">PLAY SLOWED AUDIO</button>
-  <p class="note" id="audioNote">Add your own licensed audio file at assets/slow-theme.mp3. Playback is user-started and slowed in this page.</p>
+  <p class="note" id="audioNote">Temporary test build. Add your own audio file at assets/slow-theme.mp3; playback starts only when you press the button.</p>
   <a href="index.html">Return to the beginning</a>
 </main>
 <script>
 (() => {
-  const img = document.getElementById("finalFace");
-  const fallback = document.getElementById("faceFallback");
   const audio = document.getElementById("theme");
   const note = document.getElementById("audioNote");
-  img.addEventListener("load", () => { img.style.display = "block"; fallback.style.display = "none"; });
-  img.addEventListener("error", () => { img.style.display = "none"; fallback.style.display = "block"; });
   audio.playbackRate = 0.72;
   document.getElementById("playButton").addEventListener("click", async () => {
     audio.playbackRate = 0.72;
@@ -55,7 +47,7 @@ a{color:#888}
       note.textContent = "Audio file not found yet. Add assets/slow-theme.mp3 to enable playback.";
     }
   });
-  audio.addEventListener("error", () => { note.textContent = "Audio slot empty — add your own licensed MP3 at assets/slow-theme.mp3."; });
+  audio.addEventListener("error", () => { note.textContent = "Audio slot empty — add your own MP3 at assets/slow-theme.mp3."; });
 })();
 </script>
 </body>
