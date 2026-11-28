@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>YouAreAnIdiot — Pop-up</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;background:#050505;color:#f5f5f5;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+#moving{position:fixed;inset:0;display:flex;flex-direction:column;background:#d4d0c8;color:#111;border:3px solid #f5f1e8;border-right-color:#444;border-bottom-color:#444}
+.titlebar{height:28px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 10px;color:white;background:linear-gradient(90deg,#081b68,#2878d6);font:bold 12px Tahoma,Arial,sans-serif}
+.titlebar button{height:19px;min-width:22px;border:1px solid white;border-right-color:#444;border-bottom-color:#444;background:#d4d0c8;color:#111;font-weight:bold}
+.content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;gap:8px}
+.face{width:104px;height:104px;object-fit:contain;image-rendering:pixelated}
+.content strong{font:bold 17px Arial,sans-serif;letter-spacing:.06em}
+.content small{font:11px "Courier New",monospace;color:#333}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;border-top:1px solid #aaa;background:#c5c2ba}
+.actions button{border:2px solid white;border-right-color:#555;border-bottom-color:#555;padding:8px 10px;background:#dedbd3;color:#111;font:bold 11px Tahoma,Arial,sans-serif}
+.actions button:disabled{opacity:.45;cursor:not-allowed}
+#story{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;background:#000;color:#eee}
+#story.show{display:flex}
+#story h1{font:bold clamp(17px,5vw,27px) "Courier New",monospace;margin:0 0 12px}
+#story p{font:12px/1.65 "Courier New",monospace;max-width:330px;min-height:65px;color:#ddd}
+#story img{width:min(115px,35vw);height:auto;opacity:0;transition:opacity 5s ease;image-rendering:pixelated}
+#story img.visible{opacity:1}
+#story button{margin-top:14px;border:1px solid #777;background:#111;color:#ddd;padding:7px 12px;font:11px "Courier New",monospace}
+#notice{font:10px "Courier New",monospace;color:#555}
+</style>
+</head>
+<body>
+<section id="moving">
+  <div class="titlebar"><span id="title">YOUAREANIDIOT.EXE</span><button id="closeWindow" type="button" aria-label="Close this window">×</button></div>
+  <div class="content">
+    <img class="face" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
+    <strong>YOU ARE AN IDIOT</strong>
+    <small>you are an idiot :)</small>
+    <div id="notice">THIS WINDOW IS MOVING</div>
+  </div>
+  <div class="actions">
+    <button id="moreWindow" type="button">OPEN ANOTHER WINDOW</button>
+    <button id="stopMove" type="button">STOP MOVEMENT</button>
+  </div>
+</section>
+<section id="story" aria-live="polite">
+  <h1>WHY ARE YOU STILL HERE?</h1>
+  <p id="line"></p>
+  <img id="storyFace" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Temporary test face">
+  <button id="closeAfterStory" type="button">CLOSE WINDOW</button>
+</section>
+<script>
+(() => {
+  "use strict";
+  const params = new URLSearchParams(location.search);
+  const runId = params.get("run") || "";
+  const number = params.get("n") || "?";
+  const prefix = "yai:" + runId + ":";
+  const countKey = prefix + "count";
+  const eventKey = prefix + "event";
+  const channel = ("BroadcastChannel" in window && runId) ? new BroadcastChannel("yai-" + runId) : null;
+  const moving = document.getElementById("moving");
+  const story = document.getElementById("story");
+  const line = document.getElementById("line");
+  const storyFace = document.getElementById("storyFace");
+  const notice = document.getElementById("notice");
+  let running = true;
+  let frozen = false;
+  let released = false;
+  let motionFrame = 0;
+  let nextMoveTimer = 0;
+  let textTimer = 0;
+  document.getElementById("title").textContent = "YOUAREANIDIOT.EXE — " + number;
+
+  function count() { return Math.max(0, Number(localStorage.getItem(countKey) || 0)); }
+  function send(payload) {
+    if (channel) channel.postMessage(payload);
+    localStorage.setItem(eventKey, JSON.stringify({...payload, at:Date.now()}));
+  }
+  function releaseSlot() {
+    if (released || !runId) return;
+    released = true;
+    localStorage.setItem(countKey, String(Math.max(0, count() - 1)));
+    try { send({type:"count"}); } catch (_) {}
+  }
+  function animateWindowTo(targetX, targetY, duration, curveAmount = 0) {
+    if (motionFrame) cancelAnimationFrame(motionFrame);
+    const startX = Number.isFinite(window.screenX) ? window.screenX : 0;
+    const startY = Number.isFinite(window.screenY) ? window.screenY : 0;
+    const startedAt = performance.now();
+    const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
+    const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
+    const maxLeft = left + screen.availWidth - window.outerWidth;
+    const maxTop = top + screen.availHeight - window.outerHeight;
+    const dx = targetX - startX, dy = targetY - startY;
+    const distance = Math.hypot(dx, dy) || 1;
+    const normalX = -dy / distance, normalY = dx / distance;
+    function frame(now) {
+      if (!running || frozen) { motionFrame = 0; return; }
+      const t = Math.min(1, (now - startedAt) / duration);
+      const eased = t * t * (3 - 2 * t);
+      const arc = Math.sin(Math.PI * t) * curveAmount;
+      const x = Math.max(left, Math.min(Math.max(left,maxLeft), startX + dx * eased + normalX * arc));
+      const y = Math.max(top, Math.min(Math.max(top,maxTop), startY + dy * eased + normalY * arc));
+      try { window.moveTo(Math.round(x), Math.round(y)); } catch (_) {}
+      if (t < 1) motionFrame = requestAnimationFrame(frame);
+      else motionFrame = 0;
+    }
+    motionFrame = requestAnimationFrame(frame);
+  }
+  function scheduleMove() {
+    if (!running || frozen) return;
+    nextMoveTimer = window.setTimeout(() => {
+      if (!running || frozen) return;
+      const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
+      const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
+      const maxLeft = Math.max(left, left + screen.availWidth - window.outerWidth);
+      const maxTop = Math.max(top, top + screen.availHeight - window.outerHeight);
+      const x = left + Math.random() * Math.max(0,maxLeft-left);
+      const y = top + Math.random() * Math.max(0,maxTop-top);
+      animateWindowTo(x,y,420 + Math.random()*420,(Math.random()-.5)*95);
+      scheduleMove();
+    }, 750 + Math.random()*500);
+  }
+  function stopMotion() {
+    running = false;
+    window.clearTimeout(nextMoveTimer);
+    if (motionFrame) cancelAnimationFrame(motionFrame);
+    motionFrame = 0;
+    notice.textContent = "MOVEMENT STOPPED";
+  }
+  function spawnAnother() {
+    if (frozen || localStorage.getItem(prefix + "frozen") === "1") {
+      notice.textContent = "THE SESSION IS FROZEN";
+      return;
+    }
+    const current = count();
+    const limit = 4;
+    if (current >= limit) {
+      notice.textContent = "WINDOW LIMIT REACHED (4)";
+      document.getElementById("moreWindow").disabled = true;
+      return;
+    }
+    const next = current + 1;
+    localStorage.setItem(countKey, String(next));
+    const width = 410, height = 315;
+    const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
+    const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
+    const x = Math.round(left + Math.random()*Math.max(0,screen.availWidth-width));
+    const y = Math.round(top + Math.random()*Math.max(0,screen.availHeight-height));
+    const name = "YAI_" + runId.replace(/[^a-z0-9]/gi,"") + "_" + next + "_" + Math.floor(Math.random()*10000);
+    const child = window.open("popup.html?run=" + encodeURIComponent(runId) + "&n=" + next,name,
+      "popup=yes,width=" + width + ",height=" + height + ",left=" + x + ",top=" + y + ",resizable=yes,scrollbars=no");
+    if (!child) {
+      localStorage.setItem(countKey,String(current));
+      notice.textContent = "POP-UP BLOCKED — ALLOW POP-UPS AND CLICK AGAIN";
+      return;
+    }
+    try { child.focus(); } catch (_) {}
+    try { send({type:"count"}); } catch (_) {}
+  }
+  function typeStory(text) {
+    line.textContent = "";
+    let i = 0;
+    const tick = () => {
+      if (!frozen) return;
+      line.textContent = text.slice(0,i++);
+      if (i <= text.length) textTimer = window.setTimeout(tick,35);
+      else storyFace.classList.add("visible");
+    };
+    tick();
+  }
+  function freeze() {
+    if (frozen) return;
+    frozen = true;
+    stopMotion();
+    moving.style.display = "none";
+    story.classList.add("show");
+    typeStory("You already know I'm a 2003 malware program. So tell me... why are you still here?");
+  }
+  function handleMessage(data) {
+    if (!data) return;
+    if (data.type === "freeze") freeze();
+    if (data.type === "close-all") {
+      stopMotion();
+      window.clearTimeout(textTimer);
+      try { window.close(); } catch (_) {}
+      notice.textContent = "PLEASE CLOSE THIS WINDOW";
+    }
+  }
+  if (channel) channel.onmessage = event => handleMessage(event.data);
+  window.addEventListener("storage", event => {
+    if (event.key === eventKey && event.newValue) {
+      try { handleMessage(JSON.parse(event.newValue)); } catch (_) {}
+    }
+  });
+  document.getElementById("moreWindow").addEventListener("click",spawnAnother);
+  document.getElementById("stopMove").addEventListener("click",stopMotion);
+  document.getElementById("closeWindow").addEventListener("click",() => window.close());
+  document.getElementById("closeAfterStory").addEventListener("click",() => window.close());
+  window.addEventListener("beforeunload",releaseSlot,{once:true});
+  window.addEventListener("pagehide",releaseSlot,{once:true});
+  if (!runId) {
+    notice.textContent = "OPEN THIS WINDOW FROM THE MAIN PAGE";
+    stopMotion();
+  } else if (localStorage.getItem(prefix + "closing")) {
+    window.close();
+  } else if (localStorage.getItem(prefix + "frozen") === "1") {
+    freeze();
+  } else {
+    scheduleMove();
+  }
+})();
+</script>
+</body>
+</html>
