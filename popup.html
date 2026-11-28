@@ -9,92 +9,183 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;background:#000;overflow:hidden}
 body{display:grid;place-items:center}
-img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#faceButton{display:block;width:100vw;height:100vh;padding:0;border:0;background:#000;cursor:pointer;line-height:0}
+#faceButton img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#faceButton:focus-visible{outline:1px solid #fff;outline-offset:-4px}
+#ending{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px;background:#000;color:#fff;text-align:center}
+#ending.show{display:flex}
+#ending h1{position:relative;margin:0;font:bold clamp(17px,5vw,32px) "Courier New",monospace;text-shadow:0 2px 8px #000}
+#ending p{position:relative;max-width:96vw;margin:0;font:clamp(10px,2.4vw,15px)/1.4 "Courier New",monospace;text-shadow:0 2px 8px #000}
+#ending img{width:min(78vw,78vh);height:min(78vw,78vh);max-width:100%;max-height:76%;object-fit:contain;opacity:0;transition:opacity 5s ease}
+#ending img.visible{opacity:1}
 </style>
 </head>
 <body>
-<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
+<button id="faceButton" type="button" aria-label="Click to open another pop-up">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
+</button>
+<section id="ending" aria-live="polite">
+  <h1>WHY ARE YOU STILL HERE?</h1>
+  <p id="endingText"></p>
+  <img id="endingFace" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
+</section>
 <script>
 (() => {
   "use strict";
+  const MAX_WINDOWS = 12;
   const params = new URLSearchParams(location.search);
   const runId = params.get("run") || "";
-  const prefix = "yai:" + runId + ":";
-  const eventKey = prefix + "event";
-  const channel = ("BroadcastChannel" in window && runId) ? new BroadcastChannel("yai-" + runId) : null;
+  const number = Number(params.get("n") || "0");
+  const prefix = "yai:"+runId+":";
+  const channel = ("BroadcastChannel" in window && runId) ? new BroadcastChannel("yai-"+runId) : null;
+  const faceButton = document.getElementById("faceButton");
+  const ending = document.getElementById("ending");
+  const endingText = document.getElementById("endingText");
+  const endingFace = document.getElementById("endingFace");
   let moving = Boolean(runId);
   let moveTimer = 0;
   let animationFrame = 0;
+  let frozen = false;
+  let textTimer = 0;
+  let children = [];
 
-  function stopAndClose() {
+  function stopMotion() {
     moving = false;
     window.clearTimeout(moveTimer);
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
     animationFrame = 0;
-    try { if (channel) channel.close(); } catch (_) {}
-    try { window.close(); } catch (_) {}
   }
 
-  function moveToPoint(targetX, targetY, duration) {
+  function showEnding() {
+    if (frozen) return;
+    frozen = true;
+    stopMotion();
+    faceButton.style.display = "none";
+    ending.classList.add("show");
+    const message = "You already know I'm a 2003 malware program. So tell me... why are you still here?";
+    let index = 0;
+    const type = () => {
+      if (!frozen) return;
+      endingText.textContent = message.slice(0,index++);
+      if (index <= message.length) textTimer = window.setTimeout(type,34);
+      else endingFace.classList.add("visible");
+    };
+    type();
+  }
+
+  function broadcast(payload) {
+    try { if (channel) channel.postMessage(payload); } catch (_) {}
+    try { localStorage.setItem(prefix+"event",JSON.stringify({...payload,at:Date.now()})); } catch (_) {}
+  }
+
+  function freezeAll() {
+    if (!runId || localStorage.getItem(prefix+"frozen")==="1") return;
+    localStorage.setItem(prefix+"frozen","1");
+    broadcast({type:"freeze"});
+    showEnding();
+  }
+
+  function moveToPoint(targetX,targetY,duration) {
     if (!moving) return;
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
     const startX = Number.isFinite(window.screenX) ? window.screenX : 0;
     const startY = Number.isFinite(window.screenY) ? window.screenY : 0;
-    const dx = targetX - startX;
-    const dy = targetY - startY;
+    const dx = targetX-startX, dy = targetY-startY;
     const startedAt = performance.now();
-
     function animate(now) {
-      if (!moving) return;
-      const t = Math.min(1, (now - startedAt) / duration);
-      const eased = t * t * (3 - 2 * t);
+      if (!moving) { animationFrame=0; return; }
+      const t = Math.min(1,(now-startedAt)/duration);
+      const eased = t*t*(3-2*t);
       const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
       const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
-      const maxLeft = Math.max(left, left + screen.availWidth - window.outerWidth);
-      const maxTop = Math.max(top, top + screen.availHeight - window.outerHeight);
-      const x = Math.max(left, Math.min(maxLeft, startX + dx * eased));
-      const y = Math.max(top, Math.min(maxTop, startY + dy * eased));
-      try { window.moveTo(Math.round(x), Math.round(y)); } catch (_) {}
-      if (t < 1) animationFrame = window.requestAnimationFrame(animate);
-      else animationFrame = 0;
+      const maxLeft = Math.max(left,left+screen.availWidth-window.outerWidth);
+      const maxTop = Math.max(top,top+screen.availHeight-window.outerHeight);
+      const x = Math.max(left,Math.min(maxLeft,startX+dx*eased));
+      const y = Math.max(top,Math.min(maxTop,startY+dy*eased));
+      try { window.moveTo(Math.round(x),Math.round(y)); } catch (_) {}
+      if (t<1) animationFrame=window.requestAnimationFrame(animate);
+      else animationFrame=0;
     }
-    animationFrame = window.requestAnimationFrame(animate);
+    animationFrame=window.requestAnimationFrame(animate);
   }
 
   function scheduleMove() {
-    if (!moving) return;
-    moveTimer = window.setTimeout(() => {
-      if (!moving) return;
+    if (!moving || frozen) return;
+    moveTimer=window.setTimeout(() => {
+      if (!moving || frozen) return;
       const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
       const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
-      const maxLeft = Math.max(left, left + screen.availWidth - window.outerWidth);
-      const maxTop = Math.max(top, top + screen.availHeight - window.outerHeight);
-      const x = left + Math.random() * Math.max(0, maxLeft - left);
-      const y = top + Math.random() * Math.max(0, maxTop - top);
-      moveToPoint(x, y, 360 + Math.random() * 420);
+      const maxLeft = Math.max(left,left+screen.availWidth-window.outerWidth);
+      const maxTop = Math.max(top,top+screen.availHeight-window.outerHeight);
+      const x = left+Math.random()*Math.max(0,maxLeft-left);
+      const y = top+Math.random()*Math.max(0,maxTop-top);
+      moveToPoint(x,y,380+Math.random()*420);
       scheduleMove();
-    }, 650 + Math.random() * 600);
+    },650+Math.random()*500);
   }
 
-  if (channel) channel.onmessage = event => {
-    if (event.data && event.data.type === "close-all") stopAndClose();
-  };
+  function spawnAnother() {
+    if (!runId || frozen || localStorage.getItem(prefix+"frozen")==="1") return;
+    const created = Math.max(0,Number(localStorage.getItem(prefix+"created")||number||0));
+    if (created >= MAX_WINDOWS) { freezeAll(); return; }
+    const next = created+1;
+    localStorage.setItem(prefix+"created",String(next));
+    const width=300,height=300;
+    const left=Number.isFinite(screen.availLeft)?screen.availLeft:0;
+    const top=Number.isFinite(screen.availTop)?screen.availTop:0;
+    const maxLeft=Math.max(left,left+screen.availWidth-width);
+    const maxTop=Math.max(top,top+screen.availHeight-height);
+    const x=Math.round(left+Math.random()*Math.max(0,maxLeft-left));
+    const y=Math.round(top+Math.random()*Math.max(0,maxTop-top));
+    const name="YAI_"+runId+"_"+next;
+    const child=window.open("popup.html?run="+encodeURIComponent(runId)+"&n="+next,name,
+      "popup=yes,width="+width+",height="+height+",left="+x+",top="+y+",resizable=yes,scrollbars=no");
+    if (!child) {
+      localStorage.setItem(prefix+"created",String(created));
+      return;
+    }
+    children.push(child);
+    try { child.focus(); } catch (_) {}
+    if (next>=MAX_WINDOWS) freezeAll();
+  }
 
-  window.addEventListener("storage", event => {
-    if (event.key === prefix + "closing" && event.newValue && event.newValue !== "0") stopAndClose();
-  });
-  window.addEventListener("pagehide", () => {
-    moving = false;
-    window.clearTimeout(moveTimer);
-    if (animationFrame) window.cancelAnimationFrame(animationFrame);
+  function handleMessage(payload) {
+    if (!payload) return;
+    if (payload.type==="freeze") showEnding();
+    if (payload.type==="close-all") closeSession();
+  }
+
+  function closeSession() {
+    stopMotion();
+    window.clearTimeout(textTimer);
     try { if (channel) channel.close(); } catch (_) {}
-  }, {once:true});
+    children.forEach(child => { try { if (child && !child.closed) child.close(); } catch (_) {} });
+    try { window.close(); } catch (_) {}
+  }
 
-  if (!runId || localStorage.getItem(prefix + "closing") !== "0") {
-    stopAndClose();
+  if (channel) channel.onmessage=event=>handleMessage(event.data);
+  window.addEventListener("storage",event=>{
+    if (event.key===prefix+"event" && event.newValue) {
+      try { handleMessage(JSON.parse(event.newValue)); } catch (_) {}
+    }
+  });
+
+  faceButton.addEventListener("click",spawnAnother);
+  window.addEventListener("pagehide",()=>{
+    stopMotion();
+    children.forEach(child=>{try{if(child&&!child.closed)child.close();}catch(_){}});
+    try { if(channel) channel.close(); } catch (_) {}
+  },{once:true});
+
+  if (!runId || localStorage.getItem(prefix+"closing")!=="0") {
+    closeSession();
     return;
   }
-  scheduleMove();
+  if (localStorage.getItem(prefix+"frozen")==="1" || number>=MAX_WINDOWS) {
+    showEnding();
+  } else {
+    scheduleMove();
+  }
 })();
 </script>
 </body>
