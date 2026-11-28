@@ -12,73 +12,150 @@ body{display:grid;place-items:center}
 #startFace{display:block;width:min(180px,46vw);height:min(180px,46vw);padding:0;border:0;background:transparent;cursor:pointer;line-height:0}
 #startFace img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 #startFace:focus-visible{outline:1px solid #fff;outline-offset:8px}
+#ending{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;background:#000;color:#fff;text-align:center}
+#ending.show{display:flex}
+#ending h1{position:relative;margin:0;font:bold clamp(20px,4vw,42px) "Courier New",monospace;text-shadow:0 2px 8px #000}
+#ending p{position:relative;max-width:90vw;margin:0;font:clamp(12px,2vw,18px)/1.5 "Courier New",monospace;text-shadow:0 2px 8px #000}
+#ending img{width:min(72vw,72vh);height:min(72vw,72vh);object-fit:contain;opacity:0;transition:opacity 5s ease}
+#ending img.visible{opacity:1}
 </style>
 </head>
 <body>
 <button id="startFace" type="button" aria-label="Open the pop-up windows">
   <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
 </button>
+<section id="ending" aria-live="polite">
+  <h1>WHY ARE YOU STILL HERE?</h1>
+  <p id="endingText"></p>
+  <img id="endingFace" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
+</section>
 <script>
 (() => {
   "use strict";
-  const MAX_POPUPS = 4;
+  const MAX_WINDOWS = 12;
+  const SESSION_MS = 25000;
   const button = document.getElementById("startFace");
-  let started = false;
+  const ending = document.getElementById("ending");
+  const endingText = document.getElementById("endingText");
+  const endingFace = document.getElementById("endingFace");
   let runId = "";
+  let prefix = "";
   let channel = null;
-  const children = [];
+  let freezeTimer = 0;
+  let started = false;
+  let children = [];
 
-  function randomPosition(width, height) {
+  function randomPosition(width,height) {
     const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
     const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
-    const maxLeft = Math.max(left, left + screen.availWidth - width);
-    const maxTop = Math.max(top, top + screen.availHeight - height);
+    const maxLeft = Math.max(left,left+screen.availWidth-width);
+    const maxTop = Math.max(top,top+screen.availHeight-height);
     return {
-      left: Math.round(left + Math.random() * Math.max(0, maxLeft - left)),
-      top: Math.round(top + Math.random() * Math.max(0, maxTop - top))
+      left:Math.round(left+Math.random()*Math.max(0,maxLeft-left)),
+      top:Math.round(top+Math.random()*Math.max(0,maxTop-top))
     };
   }
 
-  function startPopups() {
-    if (started) return;
-    started = true;
-    runId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    const prefix = "yai:" + runId + ":";
-    localStorage.setItem(prefix + "closing", "0");
-    channel = ("BroadcastChannel" in window) ? new BroadcastChannel("yai-" + runId) : null;
+  function showEnding() {
+    if (ending.classList.contains("show")) return;
+    window.clearTimeout(freezeTimer);
+    ending.classList.add("show");
+    button.style.visibility = "hidden";
+    const message = "You already know I'm a 2003 malware program. So tell me... why are you still here?";
+    let index = 0;
+    const type = () => {
+      endingText.textContent = message.slice(0,index++);
+      if (index <= message.length) window.setTimeout(type,38);
+      else endingFace.classList.add("visible");
+    };
+    type();
+  }
 
-    // All popup requests are made synchronously from this one image click.
-    for (let n = 1; n <= MAX_POPUPS; n++) {
-      const width = 270, height = 270;
-      const pos = randomPosition(width, height);
-      const url = "popup.html?run=" + encodeURIComponent(runId) + "&n=" + n;
-      const name = "YAI_" + runId + "_" + n;
-      const child = window.open(
-        url,
-        name,
-        "popup=yes,width=" + width + ",height=" + height +
-        ",left=" + pos.left + ",top=" + pos.top + ",resizable=yes,scrollbars=no"
-      );
-      if (child) children.push(child);
+  function broadcast(payload) {
+    try { if (channel) channel.postMessage(payload); } catch (_) {}
+    try { localStorage.setItem(prefix+"event",JSON.stringify({...payload,at:Date.now()})); } catch (_) {}
+  }
+
+  function freezeAll() {
+    if (!runId || localStorage.getItem(prefix+"frozen")==="1") return;
+    localStorage.setItem(prefix+"frozen","1");
+    broadcast({type:"freeze"});
+    showEnding();
+  }
+
+  function openNextPopup() {
+    if (localStorage.getItem(prefix+"frozen")==="1") return false;
+    const created = Math.max(0,Number(localStorage.getItem(prefix+"created")||0));
+    if (created >= MAX_WINDOWS) {
+      freezeAll();
+      return false;
+    }
+    const next = created + 1;
+    localStorage.setItem(prefix+"created",String(next));
+    const width = 300, height = 300;
+    const pos = randomPosition(width,height);
+    const url = "popup.html?run="+encodeURIComponent(runId)+"&n="+next;
+    const name = "YAI_"+runId+"_"+next;
+    const child = window.open(url,name,
+      "popup=yes,width="+width+",height="+height+",left="+pos.left+",top="+pos.top+",resizable=yes,scrollbars=no");
+    if (!child) {
+      localStorage.setItem(prefix+"created",String(created));
+      return false;
+    }
+    children.push(child);
+    try { child.focus(); } catch (_) {}
+    if (next >= MAX_WINDOWS) freezeAll();
+    return true;
+  }
+
+  function start() {
+    if (started) return;
+    runId = Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    prefix = "yai:"+runId+":";
+    localStorage.setItem(prefix+"created","0");
+    localStorage.setItem(prefix+"frozen","0");
+    localStorage.setItem(prefix+"closing","0");
+    channel = ("BroadcastChannel" in window) ? new BroadcastChannel("yai-"+runId) : null;
+    if (channel) channel.onmessage = event => {
+      if (event.data && event.data.type === "freeze") showEnding();
+    };
+    window.addEventListener("storage",storageHandler);
+    if (!openNextPopup()) {
+      if (channel) channel.close();
+      channel = null;
+      window.removeEventListener("storage",storageHandler);
+      runId = "";
+      prefix = "";
+      return;
+    }
+    started = true;
+    freezeTimer = window.setTimeout(freezeAll,SESSION_MS);
+  }
+
+  function storageHandler(event) {
+    if (event.key === prefix+"event" && event.newValue) {
+      try {
+        const payload = JSON.parse(event.newValue);
+        if (payload.type==="freeze") showEnding();
+      } catch (_) {}
     }
   }
 
-  button.addEventListener("click", startPopups);
-
-  function closeChildren() {
-    if (channel) {
-      try { channel.postMessage({type:"close-all"}); } catch (_) {}
-      channel.close();
-    }
+  function closeSession() {
+    if (!runId) return;
+    try {
+      localStorage.setItem(prefix+"closing",String(Date.now()));
+      broadcast({type:"close-all"});
+    } catch (_) {}
+    window.clearTimeout(freezeTimer);
     children.forEach(child => {
       try { if (child && !child.closed) child.close(); } catch (_) {}
     });
-    try {
-      if (runId) localStorage.setItem("yai:" + runId + ":closing", String(Date.now()));
-    } catch (_) {}
+    try { if (channel) channel.close(); } catch (_) {}
   }
 
-  window.addEventListener("pagehide", closeChildren, {once:true});
+  button.addEventListener("click",start);
+  window.addEventListener("pagehide",closeSession,{once:true});
 })();
 </script>
 </body>
