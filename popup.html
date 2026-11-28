@@ -92,16 +92,30 @@ body{display:grid;place-items:center}
     const startY = Number.isFinite(window.screenY) ? window.screenY : 0;
     const dx = targetX-startX, dy = targetY-startY;
     const startedAt = performance.now();
+    const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
+    const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
+    const maxLeft = Math.max(left,left+screen.availWidth-window.outerWidth);
+    const maxTop = Math.max(top,top+screen.availHeight-window.outerHeight);
+    // A randomized quadratic curve makes each move take a different, jagged path.
+    const bendLimitX = Math.min(300,Math.max(55,screen.availWidth*.38));
+    const bendLimitY = Math.min(230,Math.max(45,screen.availHeight*.34));
+    const controlX = (startX+targetX)/2 + (Math.random()-.5)*bendLimitX*2;
+    const controlY = (startY+targetY)/2 + (Math.random()-.5)*bendLimitY*2;
+    const wiggleX = 8+Math.random()*25;
+    const wiggleY = 8+Math.random()*22;
+    const wiggleTurns = 3+Math.random()*5;
+
     function animate(now) {
-      if (!moving) { animationFrame=0; return; }
+      if (!moving || frozen) { animationFrame=0; return; }
       const t = Math.min(1,(now-startedAt)/duration);
-      const eased = t*t*(3-2*t);
-      const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
-      const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
-      const maxLeft = Math.max(left,left+screen.availWidth-window.outerWidth);
-      const maxTop = Math.max(top,top+screen.availHeight-window.outerHeight);
-      const x = Math.max(left,Math.min(maxLeft,startX+dx*eased));
-      const y = Math.max(top,Math.min(maxTop,startY+dy*eased));
+      const inverse = 1-t;
+      const curveX = inverse*inverse*startX + 2*inverse*t*controlX + t*t*targetX;
+      const curveY = inverse*inverse*startY + 2*inverse*t*controlY + t*t*targetY;
+      const fade = 1-t;
+      const wobbleX = Math.sin(t*Math.PI*2*wiggleTurns)*wiggleX*fade;
+      const wobbleY = Math.cos(t*Math.PI*2*(wiggleTurns+.8))*wiggleY*fade;
+      const x = Math.max(left,Math.min(maxLeft,curveX+wobbleX));
+      const y = Math.max(top,Math.min(maxTop,curveY+wobbleY));
       try { window.moveTo(Math.round(x),Math.round(y)); } catch (_) {}
       if (t<1) animationFrame=window.requestAnimationFrame(animate);
       else animationFrame=0;
@@ -119,9 +133,10 @@ body{display:grid;place-items:center}
       const maxTop = Math.max(top,top+screen.availHeight-window.outerHeight);
       const x = left+Math.random()*Math.max(0,maxLeft-left);
       const y = top+Math.random()*Math.max(0,maxTop-top);
-      moveToPoint(x,y,380+Math.random()*420);
+      // Retarget before each glide finishes, creating a more frantic zig-zag.
+      moveToPoint(x,y,260+Math.random()*340);
       scheduleMove();
-    },650+Math.random()*500);
+    },240+Math.random()*300);
   }
 
   function spawnAnother() {
