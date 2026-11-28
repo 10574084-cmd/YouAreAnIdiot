@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070707">
+<title>YouAreAnIdiot — Lost Signal</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f0e8;--green:#00ff66;--blue:#2456b8;--frame:#c0c0c0}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#050505;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+body{overflow:hidden}
+button{font:inherit;cursor:pointer}
+#desktop{position:relative;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#171717 0,#080808 58%,#020202 100%)}
+.noise{position:absolute;inset:0;pointer-events:none;opacity:.08;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.scanlines{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.42) 3px 4px)}
+.topbar{position:absolute;z-index:30;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(0,0,0,.76);border-bottom:1px solid #333;font:12px "Courier New",monospace;letter-spacing:.08em}
+.brand{color:#ddd}.status{color:#8f8f8f}
+.stop{border:1px solid #777;background:#171717;color:#eee;border-radius:2px;padding:7px 10px;font:11px "Courier New",monospace}
+.stop:hover,.stop:focus-visible{background:#333;outline:1px solid white}
+#windowLayer{position:absolute;inset:42px 0 0;z-index:5}
+.win{position:absolute;width:min(330px,calc(100vw - 28px));min-height:190px;background:#d4d0c8;color:#111;border:2px solid #f4f1e9;border-right-color:#555;border-bottom-color:#555;box-shadow:5px 7px 0 rgba(0,0,0,.4);user-select:none}
+.win.primary{width:min(390px,calc(100vw - 28px));min-height:250px}
+.titlebar{height:25px;padding:3px 4px 3px 8px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:linear-gradient(90deg,#081b68,#2878d6);font:bold 12px Tahoma,Arial,sans-serif;cursor:grab;touch-action:none}
+.titlebar:active{cursor:grabbing}
+.win-buttons{display:flex;gap:3px}
+.win-buttons button{width:18px;height:17px;border:1px solid #fff;border-right-color:#444;border-bottom-color:#444;border-radius:0;background:#d4d0c8;color:#111;font:bold 12px Arial;line-height:12px;padding:0}
+.win-content{min-height:160px;padding:15px 12px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.primary .win-content{min-height:220px}
+.win-content strong{font:bold 16px Arial,sans-serif;letter-spacing:.08em}
+.win-content small{font:11px "Courier New",monospace;color:#333}
+.smiley{position:relative;width:82px;height:82px;border-radius:50%;background:#ffef00;border:2px solid #111;box-shadow:inset -5px -5px 0 rgba(0,0,0,.12);flex:none}
+.smiley:before{content:"";position:absolute;top:23px;left:23px;width:7px;height:10px;border-radius:50%;background:#111;box-shadow:29px 0 #111}
+.smiley:after{content:"";position:absolute;left:21px;top:42px;width:36px;height:18px;border-bottom:4px solid #111;border-radius:0 0 50% 50%}
+.primary .smiley{width:104px;height:104px}
+.primary .smiley:before{top:29px;left:29px;width:9px;height:13px;box-shadow:37px 0 #111}
+.primary .smiley:after{left:27px;top:54px;width:46px;height:22px;border-bottom-width:5px}
+.win.minimized .win-content{display:none}
+.intro,.story,.emergency{position:absolute;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.78);text-align:center}
+.intro-card{max-width:560px}
+.kicker{font:12px "Courier New",monospace;color:#9a9a9a;letter-spacing:.18em}
+.intro h1{font-size:clamp(35px,8vw,72px);line-height:.95;margin:18px 0 12px;letter-spacing:-.06em}
+.intro p{color:#bcbcbc;font:14px/1.7 "Courier New",monospace}
+.start{margin-top:22px;padding:12px 22px;background:#e8e8e8;color:#111;border:2px solid #fff;border-right-color:#777;border-bottom-color:#777;border-radius:0;font-weight:bold}
+.start:hover,.start:focus-visible{background:#fff;outline:2px solid var(--green);outline-offset:3px}
+.story{z-index:25;background:rgba(0,0,0,.9);flex-direction:column}
+.story[hidden],.intro[hidden],.emergency[hidden]{display:none}
+.story h2{font: bold clamp(24px,5vw,48px) "Courier New",monospace;letter-spacing:.04em;margin:0 0 20px;text-transform:uppercase}
+.story p{max-width:700px;min-height:3.5em;margin:0 auto;color:#e0e0e0;font:clamp(14px,2.4vw,20px)/1.7 "Courier New",monospace}
+.face-frame{width:min(310px,66vw);aspect-ratio:1;margin-top:22px;display:grid;place-items:center;opacity:0;transition:opacity 5.5s ease;filter:contrast(1.05)}
+.face-frame.visible{opacity:1}
+.face-frame img{display:none;width:100%;height:100%;object-fit:contain}
+.face-placeholder{display:grid;place-items:center;gap:12px;color:#777;font:11px "Courier New",monospace;letter-spacing:.12em}
+.face-placeholder .smiley{width:115px;height:115px;filter:grayscale(1);opacity:.5}
+.face-placeholder .smiley:before{top:32px;left:32px;box-shadow:41px 0 #111}
+.face-placeholder .smiley:after{left:28px;top:60px;width:54px;height:23px}
+#continueLink{display:none;margin-top:18px;color:#aaa;font:12px "Courier New",monospace}
+#continueLink:hover{color:white}
+.emergency{z-index:50;flex-direction:column;background:#050505}
+.emergency h2{font:24px "Courier New",monospace}
+.emergency p{color:#bbb;font:13px/1.6 "Courier New",monospace}
+@media(max-width:520px){.topbar{padding:8px}.status{display:none}.win{width:min(290px,calc(100vw - 20px))}.win.primary{width:min(320px,calc(100vw - 20px))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="desktop" aria-label="YouAreAnIdiot retro web simulation">
+  <div class="topbar"><span class="brand">YAI // LOST SIGNAL ARCHIVE</span><span class="status" id="status">SIMULATION IDLE</span><button class="stop" id="stopButton" type="button">END DEMO</button></div>
+  <div id="windowLayer" aria-live="polite"></div>
+  <div class="noise"></div><div class="scanlines"></div>
+  <section class="intro" id="intro">
+    <div class="intro-card">
+      <div class="kicker">ARCHIVE RECORD · 2003</div>
+      <h1>YOU ARE<br>AN IDIOT</h1>
+      <p>A tiny recreation of an old web oddity.<br>Everything happens inside this tab.</p>
+      <button class="start" id="startButton" type="button">RUN SIMULATION</button>
+    </div>
+  </section>
+  <section class="story" id="story" hidden>
+    <div class="kicker" id="storyKicker">CONNECTION PAUSED</div>
+    <h2 id="storyTitle">WHY ARE YOU STILL HERE?</h2>
+    <p id="storyText"></p>
+    <div class="face-frame" id="faceFrame">
+      <img id="faceImage" src="assets/face.png" alt="The archive face artwork">
+      <div class="face-placeholder" id="facePlaceholder"><span class="smiley" aria-hidden="true"></span><span>FACE ARTWORK SLOT</span></div>
+    </div>
+    <a id="continueLink" href="final.html">CONTINUE TO THE LAST PAGE</a>
+  </section>
+  <section class="emergency" id="emergency" hidden>
+    <h2>SIMULATION STOPPED</h2>
+    <p>All simulated windows and timers have been stopped.</p>
+    <button class="start" id="restartButton" type="button">RESTART DEMO</button>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const layer = document.getElementById("windowLayer");
+  const intro = document.getElementById("intro");
+  const story = document.getElementById("story");
+  const emergency = document.getElementById("emergency");
+  const status = document.getElementById("status");
+  const storyTitle = document.getElementById("storyTitle");
+  const storyText = document.getElementById("storyText");
+  const faceFrame = document.getElementById("faceFrame");
+  const faceImage = document.getElementById("faceImage");
+  const facePlaceholder = document.getElementById("facePlaceholder");
+  const continueLink = document.getElementById("continueLink");
+  const MAX_WINDOWS = 8;
+  const windows = new Set();
+  const timers = new Set();
+  let zIndex = 10;
+  let ended = false;
+
+  function later(fn, ms) {
+    const id = window.setTimeout(() => { timers.delete(id); if (!ended) fn(); }, ms);
+    timers.add(id);
+    return id;
+  }
+  function stopTimers() {
+    timers.forEach(id => window.clearTimeout(id));
+    timers.clear();
+  }
+  function bringFront(win) { win.style.zIndex = String(++zIndex); }
+
+  function makeWindow(number, primary = false) {
+    if (windows.size >= MAX_WINDOWS || ended) return;
+    const win = document.createElement("section");
+    win.className = "win" + (primary ? " primary" : "");
+    win.setAttribute("aria-label", "Simulated pop-up window");
+    const width = primary ? Math.min(390, window.innerWidth - 28) : Math.min(330, window.innerWidth - 28);
+    const maxX = Math.max(12, window.innerWidth - width - 12);
+    const maxY = Math.max(58, window.innerHeight - 230);
+    const x = primary ? Math.max(12, (window.innerWidth - width) / 2) : 14 + Math.random() * Math.max(12, maxX - 14);
+    const y = primary ? Math.max(62, (window.innerHeight - 290) / 2) : 58 + Math.random() * Math.max(10, maxY - 58);
+    win.style.left = Math.round(x) + "px";
+    win.style.top = Math.round(y) + "px";
+    win.style.zIndex = String(++zIndex);
+    win.innerHTML = '<div class="titlebar"><span>youareanidiot.html</span><div class="win-buttons"><button type="button" class="min" aria-label="Minimize window">_</button><button type="button" class="close" aria-label="Close window">×</button></div></div><div class="win-content"><div class="smiley" aria-hidden="true"></div><strong>YOU ARE AN IDIOT</strong><small>you are an idiot :)</small></div>';
+    const bar = win.querySelector(".titlebar");
+    win.querySelector(".close").addEventListener("click", () => { windows.delete(win); win.remove(); });
+    win.querySelector(".min").addEventListener("click", () => win.classList.toggle("minimized"));
+    win.addEventListener("pointerdown", () => bringFront(win));
+    bar.addEventListener("pointerdown", event => {
+      if (event.target.closest("button")) return;
+      event.preventDefault();
+      bringFront(win);
+      const startX = event.clientX, startY = event.clientY;
+      const rect = win.getBoundingClientRect();
+      const left = rect.left, top = rect.top;
+      bar.setPointerCapture(event.pointerId);
+      const move = e => {
+        const nextLeft = Math.max(0, Math.min(window.innerWidth - win.offsetWidth, left + e.clientX - startX));
+        const nextTop = Math.max(42, Math.min(window.innerHeight - 35, top + e.clientY - startY));
+        win.style.left = nextLeft + "px";
+        win.style.top = nextTop + "px";
+      };
+      const finish = () => {
+        bar.removeEventListener("pointermove", move);
+        bar.removeEventListener("pointerup", finish);
+        bar.removeEventListener("pointercancel", finish);
+      };
+      bar.addEventListener("pointermove", move);
+      bar.addEventListener("pointerup", finish);
+      bar.addEventListener("pointercancel", finish);
+    });
+    layer.appendChild(win);
+    windows.add(win);
+  }
+
+  function typeText(element, text, delay = 34) {
+    return new Promise(resolve => {
+      element.textContent = "";
+      let i = 0;
+      const tick = () => {
+        if (ended) return resolve();
+        element.textContent = text.slice(0, i++);
+        if (i <= text.length) later(tick, delay);
+        else resolve();
+      };
+      tick();
+    });
+  }
+
+  async function runStory() {
+    if (ended) return;
+    status.textContent = "ALL WINDOWS PAUSED";
+    layer.querySelectorAll(".win").forEach(win => {
+      win.style.pointerEvents = "none";
+      win.style.filter = "grayscale(1)";
+    });
+    await new Promise(resolve => later(resolve, 850));
+    if (ended) return;
+    layer.replaceChildren();
+    windows.clear();
+    story.hidden = false;
+    await typeText(storyText, "You know I'm a 2003 malware program. So tell me... why are you still here?", 42);
+    if (ended) return;
+    faceFrame.classList.add("visible");
+    later(() => { continueLink.style.display = "inline-block"; }, 5600);
+    later(() => { window.location.href = "final.html"; }, 9500);
+  }
+
+  function start() {
+    ended = false;
+    stopTimers();
+    windows.clear();
+    layer.replaceChildren();
+    intro.hidden = true;
+    emergency.hidden = true;
+    story.hidden = true;
+    faceFrame.classList.remove("visible");
+    continueLink.style.display = "none";
+    storyText.textContent = "";
+    status.textContent = "SIMULATION RUNNING";
+    makeWindow(1, true);
+    for (let i = 1; i < MAX_WINDOWS; i++) later(() => makeWindow(i + 1), 1150 * i);
+    later(runStory, 1150 * (MAX_WINDOWS - 1) + 3600);
+  }
+
+  function stop() {
+    ended = true;
+    stopTimers();
+    layer.replaceChildren();
+    windows.clear();
+    story.hidden = true;
+    intro.hidden = true;
+    emergency.hidden = false;
+    status.textContent = "SIMULATION STOPPED";
+  }
+
+  document.getElementById("startButton").addEventListener("click", start);
+  document.getElementById("restartButton").addEventListener("click", start);
+  document.getElementById("stopButton").addEventListener("click", stop);
+  faceImage.addEventListener("load", () => { faceImage.style.display = "block"; facePlaceholder.style.display = "none"; });
+  faceImage.addEventListener("error", () => { faceImage.style.display = "none"; facePlaceholder.style.display = "grid"; });
+})();
+</script>
+</body>
+</html>
