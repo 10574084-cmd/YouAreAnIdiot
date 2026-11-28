@@ -154,6 +154,7 @@ p{color:#aaa;font:13px/1.7 "Courier New",monospace}
   }
   function startDemo() {
     if (runId) return;
+    leaving = false;
     runId = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
     prefix = "yai:" + runId + ":";
     writeCount(0);
@@ -211,6 +212,7 @@ p{color:#aaa;font:13px/1.7 "Courier New",monospace}
     window.clearTimeout(typeTimer);
     frozen = true;
     if (prefix) {
+      localStorage.setItem(prefix + "frozen", "1");
       localStorage.setItem(prefix + "closing", String(Date.now()));
       broadcast({type:"close-all"});
     }
