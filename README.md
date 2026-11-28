@@ -1,26 +1,25 @@
 # YouAreAnIdiot — Lost Signal
 
-A browser-only analog-horror homage inspired by early-2000s pop-up pages.
+A browser-only analog-horror homage inspired by the early-2000s pop-up page.
 
-## Current build
+## Current test build
 
-- Retro draggable windows are simulated **inside the page**, not opened as operating-system pop-ups.
-- The demo is bounded to eight windows and stops them together before the story text appears.
-- The sequence asks: **“WHY ARE YOU STILL HERE?”** followed by: “You know I'm a 2003 malware program. So tell me... why are you still here?”
-- A face-art slot fades in, then the experience moves to `final.html`.
-- The **END DEMO** button immediately stops all timers and simulated windows.
+- The provided test smiley is embedded in the page and is the start button: click the face.
+- Retro draggable windows move around inside the page.
+- Closing a simulated window creates up to two replacements, with a hard cap of 10 total windows.
+- After 12.5 seconds, every simulated window stops together and the black-screen story begins.
+- The story line is: “You already know I'm a 2003 malware program. So tell me... why are you still here?”
+- The test face fades in, then the page moves to `final.html`.
+- **END DEMO** immediately stops the simulation.
 
-## Add your own media
+The demo does not open real browser/system pop-ups, persist after the tab closes, or interfere with the visitor's device. All effects remain inside the current page.
 
-Place your own artwork and licensed audio in these paths:
+## Later media replacements
 
-- `assets/face.png` — PNG used during the fade-in and on the final page.
-- `assets/slow-theme.mp3` — audio used on the final page. The player starts only after the visitor presses its button and plays at 0.72× speed.
+The current smiley is temporary test artwork. Replace the embedded image data in `index.html` and `final.html` when the final PNG is supplied.
 
-The pages work without those files; a placeholder is shown until they are added.
+Add your own licensed audio file at `assets/slow-theme.mp3` for the final page's user-started, slowed audio player (0.72×).
 
-## Run locally
+## Publish
 
-Open `index.html` in a browser, or publish the repository with GitHub Pages.
-
-This project is a controlled visual simulation. It does not create real browser pop-ups, persist in the background, or interfere with the visitor's device.
+The Pages workflow in `.github/workflows/pages.yml` deploys the `main` branch to GitHub Pages.
