@@ -11,274 +11,237 @@ html,body{margin:0;width:100%;height:100%;background:#050505;color:#f2f0e9;font-
 body{overflow:hidden}
 button{font:inherit;cursor:pointer}
 #desktop{position:relative;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at center,#171717 0,#080808 58%,#020202 100%)}
-#windowLayer{position:absolute;inset:42px 0 0;overflow:hidden;z-index:5}
-.topbar{position:absolute;z-index:40;top:0;left:0;right:0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:rgba(0,0,0,.82);border-bottom:1px solid #343434;font:11px "Courier New",monospace;letter-spacing:.08em}
+.topbar{position:absolute;z-index:20;top:0;left:0;right:0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:rgba(0,0,0,.82);border-bottom:1px solid #343434;font:11px "Courier New",monospace;letter-spacing:.08em}
 .brand{color:#ddd}.status{color:#858585}
-.stop{border:1px solid #888;background:#171717;color:#eee;border-radius:2px;padding:6px 10px;font:11px "Courier New",monospace}
-.stop:hover,.stop:focus-visible{background:#333;outline:1px solid #fff}
-.noise,.scanlines{position:absolute;inset:0;pointer-events:none;z-index:30}
-.noise{opacity:.07;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-.scanlines{opacity:.13;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.4) 3px 4px)}
-.intro{position:absolute;z-index:20;inset:42px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-.intro[hidden]{display:none}
-.intro .archive{font:11px "Courier New",monospace;letter-spacing:.2em;color:#898989;margin-bottom:24px}
-.intro h1{font-size:clamp(28px,6vw,54px);line-height:.96;letter-spacing:-.06em;margin:0 0 18px}
-.intro p{font:12px/1.7 "Courier New",monospace;color:#aaa;margin:0 0 20px}
-.face-trigger{width:clamp(116px,23vw,190px);height:clamp(116px,23vw,190px);padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;filter:drop-shadow(0 0 22px rgba(255,255,255,.12));transition:transform .18s ease,filter .18s ease}
-.face-trigger:hover,.face-trigger:focus-visible{transform:scale(1.07);filter:drop-shadow(0 0 30px rgba(255,255,255,.3));outline:2px solid #ddd;outline-offset:10px}
-.face-trigger img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.controls{position:absolute;inset:42px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.controls[hidden],.story[hidden],.stopped[hidden]{display:none}
+.kicker{font:11px "Courier New",monospace;letter-spacing:.2em;color:#898989}
+h1{font-size:clamp(34px,8vw,72px);line-height:.95;letter-spacing:-.06em;margin:20px 0 14px}
+p{color:#aaa;font:13px/1.7 "Courier New",monospace}
+.face{width:clamp(112px,22vw,180px);height:clamp(112px,22vw,180px);padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;filter:drop-shadow(0 0 22px rgba(255,255,255,.12));transition:transform .18s ease,filter .18s ease}
+.face:hover,.face:focus-visible{transform:scale(1.07);filter:drop-shadow(0 0 30px rgba(255,255,255,.3));outline:2px solid #ddd;outline-offset:10px}
+.face img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .click-label{margin-top:22px;color:#ddd;font:12px "Courier New",monospace;letter-spacing:.2em;animation:pulse 1.8s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.win{position:absolute;width:min(292px,calc(100vw - 22px));min-height:180px;background:#d4d0c8;color:#111;border:2px solid #f4f1e9;border-right-color:#555;border-bottom-color:#555;box-shadow:5px 7px 0 rgba(0,0,0,.48);user-select:none}
-.win.primary{width:min(330px,calc(100vw - 22px))}
-.titlebar{height:25px;padding:3px 4px 3px 8px;display:flex;align-items:center;justify-content:space-between;color:#fff;background:linear-gradient(90deg,#081b68,#2878d6);font:bold 12px Tahoma,Arial,sans-serif;cursor:grab;touch-action:none}
-.titlebar:active{cursor:grabbing}
-.win-buttons{display:flex;gap:3px}
-.win-buttons button{width:18px;height:17px;border:1px solid #fff;border-right-color:#444;border-bottom-color:#444;border-radius:0;background:#d4d0c8;color:#111;font:bold 12px Arial;line-height:12px;padding:0}
-.win-content{min-height:151px;padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
-.win-content img{width:78px;height:78px;object-fit:contain;image-rendering:pixelated}
-.win-content strong{font:bold 15px Arial,sans-serif;letter-spacing:.05em}
-.win-content small{font:11px "Courier New",monospace;color:#333}
-.win.minimized .win-content{display:none}
-.story,.emergency{position:absolute;z-index:50;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#000;text-align:center}
-.story[hidden],.emergency[hidden]{display:none}
-.story h2{font:bold clamp(24px,5vw,48px) "Courier New",monospace;letter-spacing:.04em;margin:0 0 20px}
-.story p{max-width:740px;min-height:4em;margin:0 auto;color:#e0e0e0;font:clamp(14px,2.4vw,20px)/1.7 "Courier New",monospace}
-.face-reveal{width:min(260px,58vw);aspect-ratio:1;margin-top:18px;opacity:0;transition:opacity 5.5s ease;display:grid;place-items:center}
+.button-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.action{border:1px solid #888;background:#171717;color:#eee;border-radius:2px;padding:10px 14px;font:12px "Courier New",monospace}
+.action:hover,.action:focus-visible{background:#333;outline:1px solid white}
+.action:disabled{opacity:.4;cursor:not-allowed}
+.story,.stopped{position:absolute;z-index:30;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#000;text-align:center}
+.story h2,.stopped h2{font:bold clamp(24px,5vw,48px) "Courier New",monospace;letter-spacing:.04em;margin:0 0 20px}
+.story p,.stopped p{max-width:740px;min-height:4em;margin:0 auto;color:#e0e0e0;font:clamp(14px,2.4vw,20px)/1.7 "Courier New",monospace}
+.face-reveal{width:min(230px,48vw);aspect-ratio:1;margin-top:18px;opacity:0;transition:opacity 5.5s ease;display:grid;place-items:center}
 .face-reveal.visible{opacity:1}
 .face-reveal img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
-.continue{display:none;margin-top:18px;color:#aaa;font:12px "Courier New",monospace}
-.continue:hover{color:#fff}
-.emergency h2{font:24px "Courier New",monospace}
-.emergency p{color:#bbb;font:13px/1.6 "Courier New",monospace}
-.start{margin-top:18px;padding:10px 18px;background:#e8e8e8;color:#111;border:2px solid #fff;border-right-color:#777;border-bottom-color:#777;border-radius:0;font-weight:bold}
-@media(max-width:520px){.topbar{padding:0 8px}.status{display:none}.win{width:min(270px,calc(100vw - 18px))}.win.primary{width:min(300px,calc(100vw - 18px))}}
-@media(prefers-reduced-motion:reduce){.click-label{animation:none}.face-trigger,.face-reveal{transition:none}}
+.continue{display:none;margin-top:20px;color:#aaa;font:12px "Courier New",monospace}
+.continue:hover{color:white}
+.stopped .action{margin-top:20px}
+.noise{position:absolute;inset:0;pointer-events:none;z-index:15;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+.scanlines{position:absolute;inset:0;pointer-events:none;z-index:16;opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.42) 3px 4px)}
+@media(prefers-reduced-motion:reduce){.click-label{animation:none}.face,.face-reveal{transition:none}}
 </style>
 </head>
 <body>
-<main id="desktop" aria-label="YouAreAnIdiot retro web simulation">
-  <div class="topbar"><span class="brand">YAI // LOST SIGNAL ARCHIVE</span><span class="status" id="status">WAITING FOR INPUT</span><button class="stop" id="stopButton" type="button">END DEMO</button></div>
-  <div id="windowLayer" aria-live="polite"></div>
-  <section class="intro" id="intro">
-    <div class="archive">ARCHIVE RECORD · 2003</div>
+<main id="desktop">
+  <div class="topbar"><span class="brand">YAI // LOST SIGNAL ARCHIVE</span><span class="status" id="status">WAITING FOR INPUT</span></div>
+  <section class="controls" id="landing">
+    <div class="kicker">ARCHIVE RECORD · 2003</div>
     <h1>YOU ARE AN IDIOT</h1>
-    <p>One click to open the archive.<br>Test artwork — temporary version.</p>
-    <button class="face-trigger" id="startFace" type="button" aria-label="Click the smiley to start the simulation">
-      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+f///+SkpIAAABaWlrz8/P5+fnR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
+    <p>Click the face to open the first real pop-up window.<br>More windows require another click.</p>
+    <button class="face" id="startFace" type="button" aria-label="Open the first pop-up window">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Test smiley face">
     </button>
     <div class="click-label">CLICK THE FACE</div>
+    <p id="popupError" role="status" aria-live="polite"></p>
+  </section>
+  <section class="controls" id="controlPanel" hidden>
+    <div class="kicker">WINDOW SESSION ACTIVE</div>
+    <h1>THE WINDOWS ARE OPEN.</h1>
+    <p id="countLabel">1 / 4 REAL POP-UP WINDOWS</p>
+    <div class="button-row">
+      <button class="action" id="addPopup" type="button">OPEN ANOTHER POP-UP</button>
+      <button class="action" id="freezeButton" type="button">FREEZE ALL WINDOWS</button>
+      <button class="action" id="endButton" type="button">END DEMO</button>
+    </div>
+    <p>Windows move with the browser's window controls when permitted.<br>Each extra window is opened only after a click.</p>
   </section>
   <section class="story" id="story" hidden>
-    <div class="archive">CONNECTION PAUSED · ARCHIVE 2003</div>
-    <h2 id="storyTitle">WHY ARE YOU STILL HERE?</h2>
+    <div class="kicker">CONNECTION PAUSED · ARCHIVE 2003</div>
+    <h2>WHY ARE YOU STILL HERE?</h2>
     <p id="storyText"></p>
-    <div class="face-reveal" id="faceReveal"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+f///+SkpIAAABaWlrz8/P5+fnR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Temporary test face artwork"></div>
+    <div class="face-reveal" id="faceReveal"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+fR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==" alt="Temporary test face"></div>
     <a class="continue" id="continueLink" href="final.html">CONTINUE TO THE LAST PAGE</a>
   </section>
-  <section class="emergency" id="emergency" hidden>
+  <section class="stopped" id="stopped" hidden>
     <h2>SIMULATION STOPPED</h2>
-    <p>All simulated windows and timers have been stopped.</p>
-    <button class="start" id="restartButton" type="button">RESTART DEMO</button>
+    <p>All pop-up windows have been asked to close. Nothing keeps running after this page closes.</p>
+    <button class="action" id="restartButton" type="button">RESTART DEMO</button>
   </section>
   <div class="noise"></div><div class="scanlines"></div>
 </main>
 <script>
 (() => {
   "use strict";
-  const FACE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAY1BMVEVHcEwAAAAAAAABAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAABAQE+Pj57e3u4uLjn5+f///+SkpIAAABaWlrz8/P5+fnR0dEDAwOfn58pKSlISEjb29vExMRlZWUUFBSCgoLt7e0/7vPlAAAAE3RSTlMAASVZpNft9f8rFZP///////9EKNyPXAAAAWJJREFUeAGFUwUCgzAMZEh7SKG4y/9fuZKg00MbV2vDw7Jsx/WElMJzHZsId9iuwAHh+i/sIAQiFSfaIIlVBITBje8BKXEZSQp4F4lMIC/0DUUOmR36AqrULygVZHDYV/oDFHt5WCHykpVebOQIKX2A/Fc10Kz0tO1ilgDWbF2kFHgE1HWvdQqDiiQauMaAiCi/AUBtZPsWBqNmJeFbDpS+CUwkwPHMcIwHdliMAKZCl+uXaKTlWh62Ci5jO1brNwJmvdHgWQL6ByAt+VsA/wX+ueAg+6HUr0gKCpLSLHNUb/x25jSpUDFQvHSqRcqF4lLnLxNTKLTGQyf8tVkN17G/2ke3cLP2dhcdJrXXdG7RLtzuy8A0E4BcqdF868ZQypEH5hi5vqnBSCmn+RjsQO5DWwxxPCycxkxDy8jkSxJkX2b3xWkui7M0vDgvqzez9WWYefXu8H8u77H+EpBm/Sl9xhNCsDEbHZqvGAAAAABJRU5ErkJggg==";
-  const layer = document.getElementById("windowLayer");
-  const intro = document.getElementById("intro");
+  const MAX_WINDOWS = 4;
+  const landing = document.getElementById("landing");
+  const controls = document.getElementById("controlPanel");
   const story = document.getElementById("story");
-  const emergency = document.getElementById("emergency");
+  const stopped = document.getElementById("stopped");
   const status = document.getElementById("status");
+  const countLabel = document.getElementById("countLabel");
+  const popupError = document.getElementById("popupError");
   const storyText = document.getElementById("storyText");
   const faceReveal = document.getElementById("faceReveal");
   const continueLink = document.getElementById("continueLink");
-  const MAX_WINDOWS = 10;
-  const windows = new Set();
-  let running = false;
-  let zIndex = 10;
-  let spawnInterval = 0;
-  let storyTimer = 0;
-  let frame = 0;
-  let lastFrame = 0;
+  let runId = "";
+  let prefix = "";
+  let channel = null;
+  let popupRefs = [];
+  let freezeTimer = 0;
+  let typeTimer = 0;
+  let frozen = false;
+  let leaving = false;
 
-  function clearMotion() {
-    if (spawnInterval) window.clearInterval(spawnInterval);
-    if (storyTimer) window.clearTimeout(storyTimer);
-    if (frame) window.cancelAnimationFrame(frame);
-    spawnInterval = 0;
-    storyTimer = 0;
-    frame = 0;
+  const readCount = () => Math.max(0, Number(localStorage.getItem(prefix + "count") || 0));
+  const writeCount = n => localStorage.setItem(prefix + "count", String(Math.max(0, n)));
+  function updateCount() {
+    if (!prefix) return;
+    const count = readCount();
+    countLabel.textContent = count + " / " + MAX_WINDOWS + " REAL POP-UP WINDOWS";
+    document.getElementById("addPopup").disabled = frozen || count >= MAX_WINDOWS;
   }
-
-  function raise(win) { win.style.zIndex = String(++zIndex); }
-
-  function createWindow(primary) {
-    if (!running || windows.size >= MAX_WINDOWS) return;
-    const win = document.createElement("section");
-    win.className = "win" + (primary ? " primary" : "");
-    win.setAttribute("aria-label", "Simulated retro pop-up window");
-    win.innerHTML =
-      '<div class="titlebar"><span>youareanidiot.html</span>' +
-      '<div class="win-buttons"><button type="button" class="min" aria-label="Minimize">_</button>' +
-      '<button type="button" class="close" aria-label="Close">×</button></div></div>' +
-      '<div class="win-content"><img alt="" src="' + FACE + '">' +
-      '<strong>YOU ARE AN IDIOT</strong><small>you are an idiot :)</small></div>';
-
-    const w = primary ? Math.min(330, layer.clientWidth - 18) : Math.min(292, layer.clientWidth - 18);
-    const h = primary ? 205 : 185;
-    const maxX = Math.max(0, layer.clientWidth - w);
-    const maxY = Math.max(0, layer.clientHeight - h);
-    win._x = Math.random() * maxX;
-    win._y = Math.random() * maxY;
-    win._vx = (Math.random() < .5 ? -1 : 1) * (45 + Math.random() * 65);
-    win._vy = (Math.random() < .5 ? -1 : 1) * (35 + Math.random() * 55);
-    win.style.left = win._x + "px";
-    win.style.top = win._y + "px";
-    win.style.zIndex = String(++zIndex);
-
-    const bar = win.querySelector(".titlebar");
-    win.querySelector(".close").addEventListener("click", event => {
-      event.stopPropagation();
-      if (!running) return;
-      windows.delete(win);
-      win.remove();
-      // Closing a simulated window makes two bounded replacement windows.
-      for (let i = 0; i < 2 && windows.size < MAX_WINDOWS; i++) createWindow(false);
-      status.textContent = "WINDOWS REPLICATING · " + windows.size + "/" + MAX_WINDOWS;
-    });
-    win.querySelector(".min").addEventListener("click", event => {
-      event.stopPropagation();
-      win.classList.toggle("minimized");
-      raise(win);
-    });
-    win.addEventListener("pointerdown", () => raise(win));
-    bar.addEventListener("pointerdown", event => {
-      if (event.target.closest("button") || !running) return;
-      event.preventDefault();
-      raise(win);
-      win._dragging = true;
-      const startX = event.clientX, startY = event.clientY;
-      const originX = win._x, originY = win._y;
-      bar.setPointerCapture(event.pointerId);
-      const move = e => {
-        win._x = Math.max(0, Math.min(layer.clientWidth - win.offsetWidth, originX + e.clientX - startX));
-        win._y = Math.max(0, Math.min(layer.clientHeight - win.offsetHeight, originY + e.clientY - startY));
-        win.style.left = win._x + "px";
-        win.style.top = win._y + "px";
-      };
-      const finish = () => {
-        win._dragging = false;
-        win._vx = (Math.random() < .5 ? -1 : 1) * 55;
-        win._vy = (Math.random() < .5 ? -1 : 1) * 45;
-        bar.removeEventListener("pointermove", move);
-        bar.removeEventListener("pointerup", finish);
-        bar.removeEventListener("pointercancel", finish);
-      };
-      bar.addEventListener("pointermove", move);
-      bar.addEventListener("pointerup", finish);
-      bar.addEventListener("pointercancel", finish);
-    });
-    layer.appendChild(win);
-    windows.add(win);
+  function broadcast(payload) {
+    if (channel) channel.postMessage(payload);
+    if (prefix) localStorage.setItem(prefix + "event", JSON.stringify({...payload, at:Date.now()}));
   }
-
-  function animate(timestamp) {
-    if (!running) return;
-    const dt = lastFrame ? Math.min((timestamp - lastFrame) / 1000, .04) : .016;
-    lastFrame = timestamp;
-    windows.forEach(win => {
-      if (win._dragging) return;
-      const maxX = Math.max(0, layer.clientWidth - win.offsetWidth);
-      const maxY = Math.max(0, layer.clientHeight - win.offsetHeight);
-      win._x += win._vx * dt;
-      win._y += win._vy * dt;
-      if (win._x <= 0 || win._x >= maxX) win._vx *= -1;
-      if (win._y <= 0 || win._y >= maxY) win._vy *= -1;
-      win._x = Math.max(0, Math.min(maxX, win._x));
-      win._y = Math.max(0, Math.min(maxY, win._y));
-      win.style.left = win._x + "px";
-      win.style.top = win._y + "px";
-    });
-    frame = window.requestAnimationFrame(animate);
+  function randomPosition(width, height) {
+    const left = Number.isFinite(screen.availLeft) ? screen.availLeft : 0;
+    const top = Number.isFinite(screen.availTop) ? screen.availTop : 0;
+    const maxX = Math.max(left, left + screen.availWidth - width);
+    const maxY = Math.max(top, top + screen.availHeight - height);
+    return {
+      left: Math.round(left + Math.random() * Math.max(0, maxX - left)),
+      top: Math.round(top + Math.random() * Math.max(0, maxY - top))
+    };
   }
-
-  function typeText(text, delay) {
-    return new Promise(resolve => {
-      storyText.textContent = "";
-      let index = 0;
-      const tick = () => {
-        if (story.hidden) { resolve(); return; }
-        storyText.textContent = text.slice(0, index++);
-        if (index <= text.length) window.setTimeout(tick, delay);
-        else resolve();
-      };
-      tick();
-    });
-  }
-
-  async function endSequence() {
-    if (!running) return;
-    running = false;
-    clearMotion();
-    windows.clear();
-    layer.replaceChildren();
-    status.textContent = "ALL WINDOWS STOPPED";
-    story.hidden = false;
-    await new Promise(resolve => window.setTimeout(resolve, 900));
-    if (!story.hidden) {
-      await typeText("You already know I'm a 2003 malware program. So tell me... why are you still here?", 42);
+  function spawnPopup() {
+    if (!runId || frozen) return false;
+    const current = readCount();
+    if (current >= MAX_WINDOWS) {
+      popupError.textContent = "The demo is limited to " + MAX_WINDOWS + " real windows.";
+      return false;
     }
-    if (story.hidden) return;
-    faceReveal.classList.add("visible");
-    window.setTimeout(() => { continueLink.style.display = "inline-block"; }, 5200);
-    window.setTimeout(() => { window.location.href = "final.html"; }, 11200);
+    const next = current + 1;
+    writeCount(next);
+    const width = 410, height = 315;
+    const pos = randomPosition(width, height);
+    const url = "popup.html?run=" + encodeURIComponent(runId) + "&n=" + next;
+    const name = "YAI_" + runId.replace(/[^a-z0-9]/gi,"") + "_" + next + "_" + Math.floor(Math.random()*10000);
+    const child = window.open(url, name,
+      "popup=yes,width=" + width + ",height=" + height + ",left=" + pos.left + ",top=" + pos.top + ",resizable=yes,scrollbars=no");
+    if (!child) {
+      writeCount(current);
+      popupError.textContent = "The browser blocked the pop-up. Allow pop-ups for this site and click again.";
+      updateCount();
+      return false;
+    }
+    popupRefs.push(child);
+    popupError.textContent = "";
+    status.textContent = "POP-UP " + next + " OPENED";
+    updateCount();
+    try { child.focus(); } catch (_) {}
+    return true;
   }
-
-  function start() {
-    clearMotion();
-    running = true;
-    windows.clear();
-    layer.replaceChildren();
-    intro.hidden = true;
-    emergency.hidden = true;
+  function startDemo() {
+    if (runId) return;
+    runId = Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+    prefix = "yai:" + runId + ":";
+    writeCount(0);
+    localStorage.setItem(prefix + "frozen", "0");
+    channel = ("BroadcastChannel" in window) ? new BroadcastChannel("yai-" + runId) : null;
+    if (channel) channel.onmessage = event => {
+      if (event.data && event.data.type === "count") updateCount();
+    };
+    window.addEventListener("storage", event => {
+      if (event.key === prefix + "count") updateCount();
+    });
+    landing.hidden = true;
+    controls.hidden = false;
+    if (!spawnPopup()) {
+      landing.hidden = false;
+      controls.hidden = true;
+      runId = "";
+      prefix = "";
+      if (channel) channel.close();
+      channel = null;
+      return;
+    }
+    freezeTimer = window.setTimeout(freezeAll, 18000);
+    status.textContent = "REAL POP-UP SESSION ACTIVE";
+  }
+  function typeLine(text, delay = 42) {
+    window.clearTimeout(typeTimer);
+    storyText.textContent = "";
+    let index = 0;
+    const tick = () => {
+      storyText.textContent = text.slice(0, index++);
+      if (index <= text.length) typeTimer = window.setTimeout(tick, delay);
+      else {
+        faceReveal.classList.add("visible");
+        window.setTimeout(() => { continueLink.style.display = "inline-block"; }, 5200);
+      }
+    };
+    tick();
+  }
+  function freezeAll() {
+    if (!runId || frozen) return;
+    frozen = true;
+    window.clearTimeout(freezeTimer);
+    localStorage.setItem(prefix + "frozen", "1");
+    broadcast({type:"freeze"});
+    landing.hidden = true;
+    controls.hidden = true;
+    stopped.hidden = true;
+    story.hidden = false;
+    status.textContent = "ALL WINDOWS FROZEN";
+    typeLine("You already know I'm a 2003 malware program. So tell me... why are you still here?");
+  }
+  function endDemo() {
+    window.clearTimeout(freezeTimer);
+    window.clearTimeout(typeTimer);
+    frozen = true;
+    if (prefix) {
+      localStorage.setItem(prefix + "closing", String(Date.now()));
+      broadcast({type:"close-all"});
+    }
+    popupRefs.forEach(ref => { try { if (ref && !ref.closed) ref.close(); } catch (_) {} });
+    popupRefs = [];
+    landing.hidden = true;
+    controls.hidden = true;
     story.hidden = true;
+    stopped.hidden = false;
+    status.textContent = "SIMULATION STOPPED";
+  }
+  document.getElementById("startFace").addEventListener("click", startDemo);
+  document.getElementById("addPopup").addEventListener("click", spawnPopup);
+  document.getElementById("freezeButton").addEventListener("click", freezeAll);
+  document.getElementById("endButton").addEventListener("click", endDemo);
+  document.getElementById("restartButton").addEventListener("click", () => {
+    runId = ""; prefix = ""; frozen = false; popupRefs = [];
     faceReveal.classList.remove("visible");
     continueLink.style.display = "none";
     storyText.textContent = "";
-    status.textContent = "SIMULATION RUNNING";
-    createWindow(true);
-    let initialAdds = 0;
-    spawnInterval = window.setInterval(() => {
-      if (!running || windows.size >= 7 || initialAdds >= 6) {
-        window.clearInterval(spawnInterval);
-        spawnInterval = 0;
-        return;
-      }
-      createWindow(false);
-      initialAdds++;
-    }, 850);
-    lastFrame = 0;
-    frame = window.requestAnimationFrame(animate);
-    storyTimer = window.setTimeout(endSequence, 12500);
-  }
-
-  function stop() {
-    running = false;
-    clearMotion();
-    windows.clear();
-    layer.replaceChildren();
-    story.hidden = true;
-    intro.hidden = true;
-    emergency.hidden = false;
-    status.textContent = "SIMULATION STOPPED";
-  }
-
-  document.getElementById("startFace").addEventListener("click", start);
-  document.getElementById("restartButton").addEventListener("click", start);
-  document.getElementById("stopButton").addEventListener("click", stop);
+    stopped.hidden = true;
+    landing.hidden = false;
+    status.textContent = "WAITING FOR INPUT";
+  });
+  window.addEventListener("pagehide", () => {
+    if (!runId || leaving) return;
+    leaving = true;
+    localStorage.setItem(prefix + "closing", String(Date.now()));
+    broadcast({type:"close-all"});
+    if (channel) channel.close();
+  });
 })();
 </script>
 </body>
