@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>YouAreAnIdiot — End of Archive</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:#eee;font-family:"Courier New",monospace}
+body{min-height:100vh;display:grid;place-items:center;overflow:hidden}
+main{width:min(900px,100%);min-height:100vh;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
+.kicker{font-size:11px;letter-spacing:.22em;color:#777}
+h1{font-size:clamp(26px,6vw,58px);letter-spacing:.08em;margin:0}
+.art{width:min(460px,82vw);aspect-ratio:1;display:grid;place-items:center}
+.art img{display:none;width:100%;height:100%;object-fit:contain}
+.fallback{color:#555;font-size:12px;letter-spacing:.16em}
+audio{width:min(360px,85vw)}
+button{border:1px solid #777;background:#111;color:#ddd;padding:10px 16px;font:12px "Courier New",monospace}
+button:hover,button:focus-visible{background:#292929;outline:1px solid #eee}
+.note{max-width:560px;color:#666;font-size:11px;line-height:1.6}
+a{color:#888}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">ARCHIVE 2003 · FINAL RECORD</div>
+  <h1>YOU CAME BACK.</h1>
+  <div class="art">
+    <img id="finalFace" src="assets/face.png" alt="Final archive artwork">
+    <div class="fallback" id="faceFallback">FINAL IMAGE SLOT</div>
+  </div>
+  <audio id="theme" controls preload="none">
+    <source src="assets/slow-theme.mp3" type="audio/mpeg">
+  </audio>
+  <button id="playButton" type="button">PLAY SLOWED AUDIO</button>
+  <p class="note" id="audioNote">Add your own licensed audio file at assets/slow-theme.mp3. Playback is user-started and slowed in this page.</p>
+  <a href="index.html">Return to the beginning</a>
+</main>
+<script>
+(() => {
+  const img = document.getElementById("finalFace");
+  const fallback = document.getElementById("faceFallback");
+  const audio = document.getElementById("theme");
+  const note = document.getElementById("audioNote");
+  img.addEventListener("load", () => { img.style.display = "block"; fallback.style.display = "none"; });
+  img.addEventListener("error", () => { img.style.display = "none"; fallback.style.display = "block"; });
+  audio.playbackRate = 0.72;
+  document.getElementById("playButton").addEventListener("click", async () => {
+    audio.playbackRate = 0.72;
+    try {
+      await audio.play();
+      note.textContent = "Playback speed: 0.72×";
+    } catch {
+      note.textContent = "Audio file not found yet. Add assets/slow-theme.mp3 to enable playback.";
+    }
+  });
+  audio.addEventListener("error", () => { note.textContent = "Audio slot empty — add your own licensed MP3 at assets/slow-theme.mp3."; });
+})();
+</script>
+</body>
+</html>
