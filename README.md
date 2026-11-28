@@ -1,13 +1,12 @@
-# YouAreAnIdiot — image-only test
+# YouAreAnIdiot — expanding pop-up test
 
-The current test build is intentionally minimal:
+- The main page shows only the temporary test face.
+- Clicking it opens the first real browser pop-up.
+- Clicking the face inside a pop-up opens one more pop-up.
+- The chain is bounded at 12 windows. When the limit is reached, every open window stops moving and changes to a black, full-window ending with the message and test face.
+- A 25-second session timer also ends the moving phase if the limit has not been reached.
+- Closing the main tab sends a close signal to the pop-ups it started.
 
-- The main page shows only the temporary test face on a black background.
-- Clicking the face requests up to four real browser pop-up windows.
-- Each pop-up contains only the same face image, with no imitation Windows XP title bar, buttons, captions, or in-page controls.
-- Pop-up windows attempt to move around using `window.moveTo()`.
-- Closing the main tab asks the pop-up windows to close too.
+The image-only pop-ups use best-effort `window.moveTo()`. Browsers may block pop-ups or ignore scripted window movement. "Full-screen" here means the page content fills each pop-up's viewport; websites cannot force every separate browser window into operating-system fullscreen at once.
 
-Browsers may block some pop-ups or ignore scripted window movement. Allow pop-ups for this site to test the windows. The browser's own outer window frame cannot be removed by a webpage; only the content inside each window is image-only.
-
-The image is temporary test artwork. It will be replaced when the final PNG is supplied.
+The smiley is temporary test artwork.
